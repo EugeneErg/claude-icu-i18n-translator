@@ -11,6 +11,7 @@ use EugeneErg\LlmIcuI18nTranslator\Completion\TextCompletionInterface;
 use EugeneErg\LlmIcuI18nTranslator\Exceptions\InvalidResponseException;
 use EugeneErg\LlmIcuI18nTranslator\Http\HttpJsonClient;
 use JsonException;
+use SensitiveParameter;
 
 use function is_array;
 use function is_string;
@@ -25,6 +26,8 @@ final readonly class AnthropicApi implements StructuredCompletionInterface, Text
 {
     public const DEFAULT_URL = 'https://api.anthropic.com';
 
+    public const DEFAULT_MODEL = 'claude-sonnet-5-6';
+
     public const API_VERSION = '2023-06-01';
 
     /**
@@ -33,8 +36,9 @@ final readonly class AnthropicApi implements StructuredCompletionInterface, Text
      */
     public function __construct(
         private HttpJsonClient $http,
+        #[SensitiveParameter]
         private string $apiKey,
-        private string $model = 'claude-sonnet-5-5',
+        private string $model = self::DEFAULT_MODEL,
         private int $maxTokens = 8192,
         private array $options = [],
         private string $baseUrl = self::DEFAULT_URL,

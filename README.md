@@ -29,7 +29,7 @@ use EugeneErg\LlmIcuI18nTranslator\LlmTranslator;
 $claude = new AnthropicApi(
     new HttpJsonClient($psr18Client, $requestFactory, $streamFactory),
     apiKey: getenv('ANTHROPIC_API_KEY'),
-    model: 'claude-sonnet-5-5',   // default
+    model: 'claude-sonnet-5-6',   // default
     maxTokens: 8192,               // default
     options: ['temperature' => 0],
 );
