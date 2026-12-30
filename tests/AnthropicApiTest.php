@@ -14,6 +14,8 @@ use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
+use SensitiveParameter;
 use Tests\Fakes\FakeHttpClient;
 
 /**
@@ -92,7 +94,7 @@ final class AnthropicApiTest extends TestCase
         (new AnthropicApi(new HttpJsonClient($http, $factory, $factory), 'key'))->completeText(new Prompt('', 'x'));
 
         $this->assertSame('https://api.anthropic.com/v1/messages', (string) $http->requests[0]->getUri());
-        $this->assertSame('claude-sonnet-5-5', $http->body()['model']);
+        $this->assertSame('claude-sonnet-5-6', $http->body()['model']);
         $this->assertSame(8192, $http->body()['max_tokens']);
     }
 
@@ -125,5 +127,17 @@ final class AnthropicApiTest extends TestCase
         yield 'not json' => [self::answer('{"a":'), 'invalid JSON'];
 
         yield 'scalar' => [self::answer('"a"'), 'JSON scalar'];
+    }
+
+    /**
+     * A stack trace of an error must not show the key.
+     */
+    #[Test]
+    public function theKeyIsHiddenInStackTraces(): void
+    {
+        $parameter = (new ReflectionMethod(AnthropicApi::class, '__construct'))->getParameters()[1];
+
+        $this->assertSame('apiKey', $parameter->getName());
+        $this->assertCount(1, $parameter->getAttributes(SensitiveParameter::class));
     }
 }
